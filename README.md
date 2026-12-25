@@ -21,6 +21,15 @@ date sheets and the academic calendar to a student portal.
 **Instructor:** Mr. Muhammad Muzamil ·
 **Team:** Mudassir Ghazi (41015) & Shamas Ahmad Abbasi (41151)
 
+### Live Demo
+
+**[Open the live portal](https://iqra-university-timetable-portal.vercel.app)**
+(frontend on Vercel, FastAPI backend on Render in Singapore —
+[API health](https://iqra-timetable-api.onrender.com/api/health) ·
+[API docs](https://iqra-timetable-api.onrender.com/docs)).
+The free backend sleeps after inactivity, so the first load can take about a
+minute while it wakes and re-seeds the published test timetable.
+
 </div>
 
 ![Student Portal Home](docs/screenshots/01-home.png)
