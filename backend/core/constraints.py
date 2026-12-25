@@ -16,7 +16,7 @@ def check_hard_clashes(assignments: List[Assignment], rooms_map: Dict[str, Room]
         if r is None:
             clashes.append(f"Unknown room {a.room} for {s.session_id}")
         else:
-            if r.room_type != s.room_type:
+            if r.room_type != s.room_type and not (s.room_type == "Lecture" and r.room_type in ("Computer Lab", "Science/Health Lab")):
                 clashes.append(f"Room type mismatch: {s.course_code} needs {s.room_type}, got {a.room} ({r.room_type})")
             if r.capacity < s.class_size:
                 clashes.append(f"Capacity exceeded: {s.course_code} ({s.class_size}) in {a.room} ({r.capacity})")

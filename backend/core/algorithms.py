@@ -36,6 +36,19 @@ def _valid_starts(session: CourseSession, phd_allowed_blocks: Optional[List[int]
     return list(UG_BLOCKS)
 
 
+# A lecture (theory) class may sit in any real room that can host it: a lecture
+# room first, then a free Computer Lab or Science/Health Lab at that time.
+# Lab/studio sessions stay in their own room type (equipment). No fake rooms.
+COMPATIBLE_ROOM_TYPES = {
+    "Lecture": ("Lecture", "Computer Lab", "Science/Health Lab"),
+}
+
+
+def _candidate_rooms(session: CourseSession, by_type: Dict[str, List[Room]]) -> List[Room]:
+    types = COMPATIBLE_ROOM_TYPES.get(session.room_type, (session.room_type,))
+    return [r for t in types for r in by_type.get(t, []) if r.capacity >= session.class_size]
+
+
 def _rooms_by_type(rooms: List[Room]) -> Dict[str, List[Room]]:
     """Groups real physical campus rooms by RoomType sorted by capacity ascending (best-fit)."""
     by_t: Dict[str, List[Room]] = defaultdict(list)
@@ -141,7 +154,7 @@ def _diagnose_unplaced(
     slot_usage: Dict[Tuple[str, int, int], int],
 ) -> Dict:
     """Produces an exact human-readable root-cause diagnostic for why a session could not fit."""
-    cand_rooms = [r for r in by_type[session.room_type] if r.capacity >= session.class_size]
+    cand_rooms = _candidate_rooms(session, by_type)
     if not cand_rooms:
         reason = f"No physical {session.room_type} room with capacity >= {session.class_size}"
     elif session.level == "PhD":
@@ -150,10 +163,10 @@ def _diagnose_unplaced(
         reason = f"All {len(cand_rooms)} PhD evening room slots ({phd_used}/{phd_cap}) are occupied"
     else:
         total_cap = len(cand_rooms) * 30
-        used_cap = sum(slot_usage[(session.room_type, dd, bb)] for dd in range(5) for bb in range(1, 7))
+        used_cap = sum(slot_usage[(t, dd, bb)] for t in COMPATIBLE_ROOM_TYPES.get(session.room_type, (session.room_type,)) for dd in range(5) for bb in range(1, 7))
         grp_used = sum(1 for (d, b, g) in group_occ if g == session.student_group and b <= 6)
         if used_cap + session.blocks_needed > total_cap:
-            reason = f"All {len(cand_rooms)} physical {session.room_type} rooms are 100% full ({used_cap}/{total_cap} blocks)"
+            reason = f"All {len(cand_rooms)} real rooms that can host a {session.room_type} class are 100% full ({used_cap}/{total_cap} blocks); no fake room is created"
         elif grp_used + session.blocks_needed > 30:
             reason = f"Student cohort {session.student_group} weekly slots are full ({grp_used}/30 blocks)"
         else:
@@ -288,7 +301,7 @@ def _find_alt_slot(
 ) -> Optional[Tuple[int, int, str, List[int]]]:
     """Finds a 100% clash-free alternative (day, start_block, room, blocks) for an existing session `ba`."""
     bs = ba.session
-    b_cands = [rr for rr in by_type[bs.room_type] if rr.capacity >= bs.class_size]
+    b_cands = _candidate_rooms(bs, by_type)
     for nd in range(5):
         for nsb in _valid_starts(bs, phd_allowed_blocks):
             if nd == ba.day and nsb == ba.start_block:
@@ -323,6 +336,7 @@ def _iterative_repair_pass(
     if not unplaced:
         return 0, []
 
+    room_type_of = {r.name: r.room_type for rs in by_type.values() for r in rs}
     deadline = time.time() + max_repair_sec
     total_repaired = 0
     queue = list(unplaced)
@@ -333,12 +347,12 @@ def _iterative_repair_pass(
         for ob in ba.blocks:
             room_occ.pop((ba.day, ob, ba.room), None)
             group_occ.pop((ba.day, ob, bs.student_group), None)
-            slot_usage[(bs.room_type, ba.day, ob)] = max(0, slot_usage[(bs.room_type, ba.day, ob)] - 1)
+            slot_usage[(room_type_of.get(ba.room, bs.room_type), ba.day, ob)] = max(0, slot_usage[(room_type_of.get(ba.room, bs.room_type), ba.day, ob)] - 1)
         ba.day, ba.start_block, ba.room = nd, nsb, nr_name
         for nb in nblks:
             room_occ[(nd, nb, nr_name)] = b_idx
             group_occ[(nd, nb, bs.student_group)] = b_idx
-            slot_usage[(bs.room_type, nd, nb)] += 1
+            slot_usage[(room_type_of.get(nr_name, bs.room_type), nd, nb)] += 1
 
     def _place_new(s: CourseSession, d: int, sb: int, rname: str, blocks: List[int]) -> None:
         new_idx = len(assignments)
@@ -346,7 +360,7 @@ def _iterative_repair_pass(
         for b in blocks:
             room_occ[(d, b, rname)] = new_idx
             group_occ[(d, b, s.student_group)] = new_idx
-            slot_usage[(s.room_type, d, b)] += 1
+            slot_usage[(room_type_of.get(rname, s.room_type), d, b)] += 1
 
     for _round in range(4):
         if not queue or time.time() > deadline:
@@ -359,7 +373,7 @@ def _iterative_repair_pass(
                 next_queue.append(s)
                 continue
 
-            cand_rooms = [r for r in by_type[s.room_type] if r.capacity >= s.class_size]
+            cand_rooms = _candidate_rooms(s, by_type)
             if not cand_rooms:
                 next_queue.append(s)
                 continue
@@ -367,7 +381,7 @@ def _iterative_repair_pass(
             # Fast physical ceiling check: skip wasted work if real rooms of this type are 100% full
             if s.level != "PhD":
                 total_cap = len(cand_rooms) * 30
-                used_cap = sum(slot_usage[(s.room_type, dd, bb)] for dd in range(5) for bb in range(1, 7))
+                used_cap = sum(slot_usage[(t, dd, bb)] for t in COMPATIBLE_ROOM_TYPES.get(s.room_type, (s.room_type,)) for dd in range(5) for bb in range(1, 7))
                 if used_cap + s.blocks_needed > total_cap:
                     next_queue.append(s)
                     continue
@@ -495,7 +509,7 @@ def _iterative_repair_pass(
                             b_idx = next(iter(blockers))
                             ba = assignments[b_idx]
                             bs = ba.session
-                            b_cands = [rr for rr in by_type[bs.room_type] if rr.capacity >= bs.class_size]
+                            b_cands = _candidate_rooms(bs, by_type)
                             for d2 in range(5):
                                 if fixed or time.time() > deadline:
                                     break
@@ -570,7 +584,7 @@ def solve_dfs_backtracking(
             return False
         nodes[0] += 1
         s = ordered[idx]
-        cand_rooms = [r for r in by_type[s.room_type] if r.capacity >= s.class_size]
+        cand_rooms = _candidate_rooms(s, by_type)
         starts = _valid_starts(s, phd_allowed_blocks)
         days = sorted(range(5), key=lambda d: (1 if d in course_days[s.course_id] else 0, d))
 
@@ -644,11 +658,12 @@ def solve_greedy_best_first(
     group_day_blocks: Dict[Tuple[str, int], List[int]] = defaultdict(list)
     course_days: Dict[str, Set[int]] = defaultdict(set)
     slot_usage: Dict[Tuple[str, int, int], int] = defaultdict(int)
+    room_type_of = {r.name: r.room_type for r in rooms}
     assignments: List[Assignment] = []
     unplaced: List[CourseSession] = []
 
     for s in ordered:
-        cand_rooms = [r for r in by_type[s.room_type] if r.capacity >= s.class_size]
+        cand_rooms = _candidate_rooms(s, by_type)
         if not cand_rooms:
             unplaced.append(s)
             continue
@@ -666,7 +681,7 @@ def solve_greedy_best_first(
                     continue
 
                 h = _delta_soft_cost(s, d, blocks, course_days, group_day_blocks)
-                load = sum(slot_usage[(s.room_type, d, b)] for b in blocks)
+                load = sum(slot_usage[(free_room.room_type, d, b)] for b in blocks)
                 key = (h, load)
                 if key < best_key:
                     best_key = key
@@ -679,7 +694,7 @@ def solve_greedy_best_first(
             for b in blocks:
                 room_occ[(d, b, rname)] = idx
                 group_occ[(d, b, s.student_group)] = idx
-                slot_usage[(s.room_type, d, b)] += 1
+                slot_usage[(room_type_of.get(rname, s.room_type), d, b)] += 1
                 if b <= 6:
                     group_day_blocks[(s.student_group, d)].append(b)
             course_days[s.course_id].add(d)
@@ -769,7 +784,7 @@ def solve_hill_climbing(
         s = a.session
         old_day, old_sb, old_room, old_blocks = a.day, a.start_block, a.room, a.blocks
         has_t = bool(a.teacher and a.teacher != "TBD")
-        cand_rooms = [r for r in by_type[s.room_type] if r.capacity >= s.class_size]
+        cand_rooms = _candidate_rooms(s, by_type)
         starts = _valid_starts(s, phd_allowed_blocks)
 
         # Temporarily lift occupancy of `idx` (including teacher_occ!)
@@ -941,7 +956,7 @@ def solve_genetic_algorithm(
     rng = random.Random(seed)
     by_type = _rooms_by_type(rooms)
     rooms_map = {r.name: r for r in rooms}
-    schedulable = [s for s in sessions if any(r.capacity >= s.class_size for r in by_type[s.room_type])]
+    schedulable = [s for s in sessions if bool(_candidate_rooms(s, by_type))]
     unsched_count = len(sessions) - len(schedulable)
     if not schedulable:
         return [], {
@@ -952,7 +967,7 @@ def solve_genetic_algorithm(
         }, [0]
     sessions = schedulable
     valid_rooms = {
-        s.session_id: [r.name for r in by_type[s.room_type] if r.capacity >= s.class_size]
+        s.session_id: [r.name for r in _candidate_rooms(s, by_type)]
         for s in sessions
     }
     valid_starts_map = {s.session_id: _valid_starts(s, phd_allowed_blocks) for s in sessions}

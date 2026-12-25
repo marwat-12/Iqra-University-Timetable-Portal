@@ -91,7 +91,7 @@ def verify_excel_timetable_detailed(
             rm_obj = rooms_map.get(room)
             if rm_obj is None:
                 policy_violations.append(f"Unknown room '{room}' for {course} ({group})")
-            elif rm_obj.room_type != rtype:
+            elif rm_obj.room_type != rtype and not (rtype == "Lecture" and rm_obj.room_type in ("Computer Lab", "Science/Health Lab")):
                 policy_violations.append(f"Room type mismatch: {course} needs {rtype}, got {room} ({rm_obj.room_type})")
 
         for b in blocks:

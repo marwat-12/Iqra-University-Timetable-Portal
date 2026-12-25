@@ -354,6 +354,7 @@ def export_timetable_excel(
     rooms: Optional[List[Room]] = None,
     makeup_bookings: Optional[List[Dict]] = None,
     include_degree_tabs: bool = False,
+    fast: bool = False,
 ) -> str:
     """Exports the complete multi-sheet executive Excel workbook."""
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
@@ -364,6 +365,19 @@ def export_timetable_excel(
     existing_names = {"University_Layout"}
 
     # ---- Sheet 1: University_Layout ----
+    if fast:
+        # Huge whole-university runs on small free servers: keep the sheets the
+        # portal reloads (Class_Wise) + summary, skip heavy analytical sheets
+        # so generation returns instead of timing out. Full export stays default.
+        ws = wb.active
+        ws.title = "University_Layout"
+        ws.cell(1, 1, title_override or f"IQRA UNIVERSITY H-9 CAMPUS | {semester.upper()} SEMESTER TIMETABLE")
+        cols = ["Week_Date", "Day", "Time", "CourseCode", "Course", "Department", "Degree",
+                "Curriculum", "Semester", "Section", "StudentGroup", "Room", "RoomType", "Teacher", "Level"]
+        if not df_all.empty:
+            _write_styled_sheet(wb, "Class_Wise", df_all.sort_values(["Department", "Degree", "Semester", "StudentGroup", "DayIdx", "StartBlock"])[cols], f"{semester.upper()} — Class-Wise Schedule", existing_names)
+        atomic_save_openpyxl(wb, out_path)
+        return out_path
     ws = wb.active
     ws.title = "University_Layout"
     banner = title_override or f"IQRA UNIVERSITY H-9 CAMPUS | {semester.upper()} SEMESTER TIMETABLE (Starts: {cfg['old_students_start']})"
