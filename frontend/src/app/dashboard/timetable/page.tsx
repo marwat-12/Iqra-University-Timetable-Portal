@@ -162,11 +162,7 @@ export default function TimetableStudioPage() {
       });
       setMsg({
         type: "success",
-        text: `Scheduled ${res.stats?.scheduled ?? res.total_classes} / ${res.stats?.total ?? res.total_classes} classes for ${semester} (Unscheduled: ${res.stats?.unscheduled ?? 0}, Clashes: ${res.stats?.verified_clashes ?? 0}).${
-          res.stats?.overflow_rooms_added && Object.keys(res.stats.overflow_rooms_added).length > 0
-            ? " Overflow halls provisioned so 100% of Semesters 1–8 fit cleanly."
-            : ""
-        }`,
+        text: `Scheduled ${res.stats?.scheduled ?? res.total_classes} / ${res.stats?.total ?? res.total_classes} classes for ${semester} (Unscheduled: ${res.stats?.unscheduled ?? 0}, Clashes: ${res.stats?.verified_clashes ?? 0}). Only real physical campus rooms are used; extra or fake rooms are never created.`,
       });
       await loadActive();
       await loadMetaAndPending();
@@ -424,7 +420,7 @@ export default function TimetableStudioPage() {
                 <div className={`rounded-lg border p-3.5 text-xs space-y-2 ${capacityData.exceeds_physical_capacity ? "border-amber-300 bg-amber-50 text-amber-950" : "border-slate-200 bg-white text-slate-700"}`}>
                   <div className="font-bold text-iu-navy">
                     {capacityData.exceeds_physical_capacity
-                      ? "Real Campus Room Capacity Exceeded (No Extra/Fake Rooms Will Be Created)"
+                      ? "Real Campus Room Capacity Exceeded — Only Real Rooms Are Used, Fake Rooms Are Never Created"
                       : "Real H-9 Campus Room Capacity Check (All Demand Fits Inside Existing Physical Rooms)"}
                   </div>
                   {capacityData.exceeds_physical_capacity && (
