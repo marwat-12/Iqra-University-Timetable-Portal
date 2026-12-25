@@ -1,0 +1,46 @@
+# Render Blueprint — Iqra Timetable Portal
+#   iqra-timetable-api : FastAPI backend (free web service, Singapore)
+#   iqra-timetable     : Next.js frontend as a static site (free, never sleeps,
+#                        uses no instance hours). The same frontend can instead
+#                        be deployed on Vercel — see README "Live Demo Deployment".
+# Render free plan note: the backend sleeps after ~15 minutes idle and the
+# filesystem is ephemeral, so seed_demo.py runs on every start and rebuilds
+# the published Fall demo automatically (idempotent).
+services:
+  - type: web
+    name: iqra-timetable-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python seed_demo.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: IU_JWT_SECRET
+        generateValue: true
+      - key: IU_JWT_EXPIRE_MINUTES
+        value: "60"
+      # Set these in the Render dashboard (never committed):
+      - key: IU_ADMIN_PASSWORD
+        sync: false
+      - key: IU_HOD_PASSWORD
+        sync: false
+      - key: IU_MANAGER_PASSWORD
+        sync: false
+      # Your Vercel frontend origin, e.g. https://iqra-timetable.vercel.app
+      - key: IU_CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: iqra-timetable
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && NEXT_OUTPUT_EXPORT=1 npm run build
+    staticPublishPath: out
+    envVars:
+      # Backend origin, e.g. https://iqra-timetable-api.onrender.com
+      - key: NEXT_PUBLIC_API_URL
+        sync: false

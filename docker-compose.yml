@@ -1,0 +1,23 @@
+# One-command local run:  docker compose up --build
+# Frontend: http://localhost:3000   Backend docs: http://127.0.0.1:8000/docs
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      IU_JWT_SECRET: ${IU_JWT_SECRET:-local-dev-secret-change-me}
+      IU_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      IU_ADMIN_PASSWORD: ${IU_ADMIN_PASSWORD:-}
+      IU_HOD_PASSWORD: ${IU_HOD_PASSWORD:-}
+      IU_MANAGER_PASSWORD: ${IU_MANAGER_PASSWORD:-}
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
