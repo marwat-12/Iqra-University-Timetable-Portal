@@ -453,8 +453,6 @@ fraction of that, so it adds no real burden next to existing free services.
 - Class size limit is 60 students per section, as shown on the website; a section is
   only placed in a room whose capacity can hold it.
 - Individual student retakes and drop/add combinations are not checked.
-- Faculty lists for Nursing, Allied Health and Fashion were supplemented from the
-  Fall-26 Date Sheet where the department files were incomplete.
 - State is stored in JSON/Excel files (by design for a campus-scale tool); a production
   rollout should move users/requests to a database and put the backend on an always-on host.
 
