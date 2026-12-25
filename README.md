@@ -450,8 +450,8 @@ fraction of that, so it adds no real burden next to existing free services.
 
 - Hidden student sub-groups are not printed in the real Fall-26 sheet, so large generic
   sections were split into realistic cohorts.
-- Class sizes are assumed (40–45 students) because exact enrollment is not in the public
-  timetable.
+- Class size limit is 60 students per section, as shown on the website; a section is
+  only placed in a room whose capacity can hold it.
 - Individual student retakes and drop/add combinations are not checked.
 - Faculty lists for Nursing, Allied Health and Fashion were supplemented from the
   Fall-26 Date Sheet where the department files were incomplete.
