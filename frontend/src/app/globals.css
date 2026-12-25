@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 213 73% 15%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 94%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 43 80% 44%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214 32% 91%;
+    --input: 214 32% 88%;
+    --ring: 213 73% 15%;
+    --radius: 0.6rem;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground antialiased; }
+}
+
+/* ============================================================================
+   BULLETPROOF FULLCALENDAR COURSE CARD CONTAINMENT
+   Locks EVERY course card (including AI Course / CMC 381L & long Lab titles)
+   strictly inside its allocated time-slot box — ZERO overflow or bleed!
+   ============================================================================ */
+.iu-fc-wrapper { overflow-x: auto; width: 100%; }
+.iu-fc-wrapper .fc {
+  font-family: inherit;
+  --fc-border-color: #e2e8f0;
+  --fc-today-bg-color: rgba(201, 151, 22, 0.06);
+  --fc-page-bg-color: #ffffff;
+  --fc-neutral-bg-color: #f8fafc;
+}
+.iu-fc-wrapper .fc-col-header-cell {
+  background-color: #0a2240; color: #ffffff; font-weight: 600; font-size: 0.82rem; padding: 6px 0; border-color: #143a66;
+}
+.iu-fc-wrapper .fc-col-header-cell-cushion { color: #ffffff; text-decoration: none; }
+.iu-fc-wrapper .fc-timegrid-slot { height: 2.35rem !important; }
+.iu-fc-wrapper .fc-timegrid-slot-label-cushion { font-size: 0.72rem; font-weight: 600; color: #475569; }
+.iu-fc-wrapper .fc-timegrid-col-events { margin: 0 2px !important; }
+.iu-fc-wrapper .fc-timegrid-event-harness {
+  overflow: hidden !important; max-width: 100% !important; box-sizing: border-box !important;
+}
+.iu-fc-wrapper .fc-timegrid-event,
+.iu-fc-wrapper .fc-daygrid-event,
+.iu-fc-wrapper .fc-v-event {
+  overflow: hidden !important; max-width: 100% !important; width: 100% !important;
+  box-sizing: border-box !important; contain: layout paint !important;
+  border-radius: 6px !important; border-left-width: 3px !important;
+  box-shadow: 0 1px 2px rgba(10, 34, 64, 0.08) !important; cursor: pointer;
+}
+.iu-fc-wrapper .fc-timegrid-event:hover,
+.iu-fc-wrapper .fc-daygrid-event:hover {
+  box-shadow: 0 3px 8px rgba(10, 34, 64, 0.16) !important; z-index: 20 !important;
+}
+.iu-fc-wrapper .fc-event-main,
+.iu-fc-wrapper .fc-event-main-frame {
+  overflow: hidden !important; max-width: 100% !important; height: 100% !important;
+  width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; padding: 0 !important;
+}
+.iu-fc-wrapper .fc-button-primary {
+  background-color: #0a2240 !important; border-color: #0a2240 !important;
+  font-size: 0.8rem !important; font-weight: 500 !important; border-radius: 0.45rem !important; padding: 0.35rem 0.75rem !important;
+}
+.iu-fc-wrapper .fc-button-primary:hover,
+.iu-fc-wrapper .fc-button-primary.fc-button-active {
+  background-color: #143a66 !important; border-color: #c99716 !important;
+}
+.iu-fc-wrapper .fc-toolbar-title { font-size: 1.05rem !important; font-weight: 700 !important; color: #0a2240 !important; }
