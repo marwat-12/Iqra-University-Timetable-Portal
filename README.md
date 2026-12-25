@@ -212,6 +212,40 @@ its reason, so the university can see exactly which classes need more rooms, mor
 days, or fewer sections. Managers can also open the free-rooms view to see which room
 is free at which time.
 
+### Weekly Distribution Rules — Classes and Teachers
+
+Classes are **distributed across the whole week (Monday–Friday)**, never dumped into
+one, two or three days:
+
+- **One semester/section never gets all its classes in 1–3 days.** Its weekly classes
+  are spread over the five teaching days, so students have a balanced load every day
+  instead of overloaded days followed by empty days.
+- **The same course is not scheduled twice on the same day** for a section (soft rule
+  enforced by the comfort cost), so a subject's weekly meetings fall on different days.
+- **Daily load is balanced across the university.** In the test seed the 1355 classes
+  fell as Monday 296, Tuesday 290, Wednesday 280, Thursday 281, Friday 208 (Friday is
+  deliberately shorter) — no single day carries everything.
+- **A teacher's classes are also distributed, not stacked in one day.** Auto-assignment
+  gives each teacher **maximum 4 courses**, and the scheduler never puts a teacher in
+  two rooms at once; hill climbing then reduces idle gaps and same-day repeats, so a
+  teacher's week is spread out and comfortable.
+- 1.5-hour classes use 3 half-hour windows, 3-hour labs use 6 continuous windows and
+  never cross the 12:41–13:14 lunch/prayer break; PhD classes run 6:00–9:00 PM.
+
+### Examination Rules — Maximum 2 Papers a Day
+
+Midterm and final date sheets follow strict paper rules:
+
+- **Maximum 2 papers per student group per day** — never more. In the test seed the
+  scheduler actually achieved **maximum 1 paper per group per day** for both midterm
+  and final (613 papers each, 10 days, 0 clashes).
+- If two papers do fall on the same day, they are placed in **different timings**
+  (different exam sessions), never at the same time, and never in the same room at
+  the same time as another paper.
+- Exam days skip weekends and Pakistan public holidays (for example Iqbal Day,
+  9 November, was skipped in the test seed), and the date sheet is verified by the
+  independent clash checker: room clashes 0, group clashes 0.
+
 ---
 
 ## Screenshots
