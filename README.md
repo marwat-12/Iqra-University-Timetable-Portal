@@ -143,6 +143,46 @@ Science/Health Lab that is free at that time; room capacity respected;
 cross the 12:41–13:14 lunch/prayer break; PhD classes run 6:00–9:00 PM.
 **Soft rules:** few idle gaps, same course not twice a day, free lunch break, shorter Friday.
 
+### Why These Algorithms? (Majority of the Work)
+
+This project is the lab project of **CMC 381L — Introduction to Artificial Intelligence
+Lab**, taught by **Sir Muhammad Muzamil**, so the solver deliberately uses only the
+algorithms from that course outline — and each one is used where it is strongest:
+
+- **Greedy / Best-First Search (majority of the placement):** a whole university has
+  1355+ weekly classes, so the first pass must be fast. Classes are ordered hardest
+  first (MRV — studios and 3-hour labs before lectures, because they have the fewest
+  possible rooms/times), and each class takes the lowest-cost clash-free slot. This
+  alone places almost everything in well under a second. *Improvement made:* the cost
+  function also balances room load and prefers lecture rooms before free labs, so labs
+  stay available for lab classes.
+- **DFS / Backtracking with forward checking:** pure greedy can paint itself into a
+  corner. For small scopes (one department/degree) DFS proves an exact placement by
+  undoing choices; forward checking with MRV prunes dead ends early instead of
+  exploring them. *Why not for the whole university:* exact search over 1355 classes
+  would explode combinatorially, so it is kept for small, exact jobs.
+- **Multi-Round 4-Pass Iterative Repair (the key improvement over plain greedy):**
+  when a class cannot fit, instead of giving up, the repair pass ejects the blocking
+  class, relocates it, resolves student-group conflicts, defragments labs/studios and
+  even does depth-2 chain moves. This is what turns "almost scheduled" into
+  **1355/1355 scheduled with 0 clashes** — no class is silently skipped.
+- **Teacher-Aware Hill Climbing (quality improvement):** a clash-free timetable can
+  still be uncomfortable (idle gaps, same course twice a day). Hill climbing moves and
+  swaps sessions only while the comfort cost drops and never creates a teacher clash.
+  In the test seed it reduced comfort cost from **120 to 28**.
+- **Genetic Algorithm:** included from the course outline (population, tournament
+  selection, crossover, mutation) for small jobs (≤180 sessions), where evolution can
+  explore many timetable shapes. *Why not the default:* for 1355 classes it is slower
+  and less predictable than Greedy + Repair + Hill Climbing, so **Auto** mode uses
+  those three in sequence.
+- **Independent clash checker (verification, not search):** after generation, a
+  separate checker re-reads the result and verifies room, teacher, group and policy
+  rules from scratch, so the reported "0 clashes" is proven, not just claimed.
+
+In short: Greedy gives speed, Repair gives completeness, Hill Climbing gives comfort,
+DFS gives exactness on small scopes, GA gives an alternative search for small jobs —
+together they schedule the whole university in about a second with zero clashes.
+
 ### Room Capacity — Only Real Rooms, Never Fake Rooms
 
 The scheduler uses **only the 83 real physical rooms of the H-9 campus**. It never
@@ -398,3 +438,4 @@ fraction of that, so it adds no real burden next to existing free services.
 
 Iqra University, H-9 Campus, Islamabad — BS Software Engineering.
 Academic project for CMC 381L (Introduction to Artificial Intelligence Lab).
+**Course Instructor: Sir Muhammad Muzamil.**
