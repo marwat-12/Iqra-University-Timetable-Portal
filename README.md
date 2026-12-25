@@ -18,7 +18,6 @@ date sheets and the academic calendar to a student portal.
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 
 **Course:** Introduction to Artificial Intelligence Lab (CMC 381L) ·
-**Instructor:** Mr. Muhammad Muzamil ·
 **Team:** Mudassir Ghazi (41015) & Shamas Ahmad Abbasi (41151)
 
 ### Live Demo
@@ -146,8 +145,8 @@ cross the 12:41–13:14 lunch/prayer break; PhD classes run 6:00–9:00 PM.
 ### Why These Algorithms? (Majority of the Work)
 
 This project is the lab project of **CMC 381L — Introduction to Artificial Intelligence
-Lab**, taught by **Sir Muhammad Muzamil**, so the solver deliberately uses only the
-algorithms from that course outline — and each one is used where it is strongest:
+Lab**, so the solver deliberately uses only the algorithms from that course outline —
+and each one is used where it is strongest:
 
 - **Greedy / Best-First Search (majority of the placement):** a whole university has
   1355+ weekly classes, so the first pass must be fast. Classes are ordered hardest
@@ -438,4 +437,4 @@ fraction of that, so it adds no real burden next to existing free services.
 
 Iqra University, H-9 Campus, Islamabad — BS Software Engineering.
 Academic project for CMC 381L (Introduction to Artificial Intelligence Lab).
-**Course Instructor: Sir Muhammad Muzamil.**
+**Course Instructor: Sir Muhammad Muzamil** — he is teaching us this AI Lab course.
