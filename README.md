@@ -136,11 +136,42 @@ rejects anything else:
 | Genetic Algorithm | Week 9 | Population, tournament selection, crossover, mutation — reserved for small jobs (≤180 sessions) |
 | **Auto (recommended)** | — | MRV Greedy Best-First → 4-pass repair → targeted Hill Climbing. Best whole-university result |
 
-**Hard rules:** no room, teacher or student group in two places at once; lectures only in
-lecture rooms, labs only in labs, studios only in studios; room capacity respected;
+**Hard rules:** no room, teacher or student group in two places at once; labs only in
+labs, studios only in studios, and a lecture class may also sit in a Computer Lab or
+Science/Health Lab that is free at that time; room capacity respected;
 1.5-hour classes use 3 half-hour windows, 3-hour labs use 6 continuous windows and never
 cross the 12:41–13:14 lunch/prayer break; PhD classes run 6:00–9:00 PM.
 **Soft rules:** few idle gaps, same course not twice a day, free lunch break, shorter Friday.
+
+### Room Capacity — Only Real Rooms, Never Fake Rooms
+
+The scheduler uses **only the 83 real physical rooms of the H-9 campus**. It never
+invents an extra, virtual or "overflow" room. Each room offers **30 weekly slots**
+(6 teaching windows × 5 days), so the real weekly capacity is:
+
+| Room type | Real rooms | Weekly slots | Test-seed demand (1 section) |
+| --- | ---: | ---: | ---: |
+| Lecture | 46 | 46 × 30 = **1380** | 1202 |
+| Computer Lab | 13 | 13 × 30 = **390** | 84 |
+| Science/Health Lab | 17 | 17 × 30 = **510** | 136 |
+| Studio | 7 | 7 × 30 = **210** | 60 |
+| **Total** | **83** | **2490** | **1355 classes, all scheduled, 0 clashes** |
+
+**Free-lab rule:** lab and studio classes are scheduled first, so they always keep
+their equipment rooms. After that, any Computer Lab or Science/Health Lab slot that is
+still free at a given time may host a lecture class. In the test seed this raises the
+effective lecture capacity from 1380 to **2060 slots** (1380 lecture-room slots + 680
+free lab slots). The capacity check in Timetable Studio shows this live, including how
+many free lab slots are available for lectures.
+
+**What happens beyond capacity:** if departments create more sections than the campus
+can physically hold — for example 2 sections in every semester of all 40 degrees
+(≈5299 weekly sessions) — the system still never creates a fake room and never creates
+a clash. It schedules everything that fits in real rooms (lecture classes also using
+free labs), and honestly reports the remaining classes as **unscheduled**, each with
+its reason, so the university can see exactly which classes need more rooms, more
+days, or fewer sections. Managers can also open the free-rooms view to see which room
+is free at which time.
 
 ---
 
