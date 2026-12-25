@@ -78,11 +78,19 @@ def check_capacity(
             "overflow": ov,
         })
 
+    # Lecture classes may also sit in a free Computer Lab / Science-Health Lab
+    # at that time (real rooms only, never fake rooms), so lecture demand can
+    # use those labs' spare slots after lab demand is placed.
+    free_lab_slots = max(0, phys_counts["Computer Lab"] * 30 - need_blocks["Computer Lab"]) + max(0, phys_counts["Science/Health Lab"] * 30 - need_blocks["Science/Health Lab"])
+    lecture_effective_max = phys_counts["Lecture"] * 30 + free_lab_slots
+    exceeds = need_blocks["Lecture"] > lecture_effective_max or need_blocks["Computer Lab"] > phys_counts["Computer Lab"] * 30 or need_blocks["Science/Health Lab"] > phys_counts["Science/Health Lab"] * 30 or need_blocks["Studio"] > phys_counts["Studio"] * 30
     return {
         "semester": semester,
         "scope": eff_scope,
         "total_sessions": len(sessions),
         "exceeds_physical_capacity": exceeds,
+        "lecture_effective_max_slots": lecture_effective_max,
+        "free_lab_slots_for_lectures": free_lab_slots,
         "breakdown": breakdown,
     }
 
@@ -159,7 +167,7 @@ def generate_timetable(body: GenerateTimetableRequest, user: Dict = Depends(requ
     stats["verified_clashes"] = hard_clashes
     stats["comfort_cost"] = soft_cost
 
-    export_timetable_excel(assigns, out_file, semester=body.semester, stats=stats, cal_cfg=cal_cfg, rooms=rooms, makeup_bookings=makeups)
+    export_timetable_excel(assigns, out_file, semester=body.semester, stats=stats, cal_cfg=cal_cfg, rooms=rooms, makeup_bookings=makeups, fast=len(sessions) > 3000)
     set_active_schedule_meta(body.semester, out_file, scope=scope, stats=stats)
 
     day_counts = np.zeros(5, dtype=int)
