@@ -17,8 +17,6 @@ date sheets and the academic calendar to a student portal.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 
-**Course:** Introduction to Artificial Intelligence Lab (CMC 381L) ·
-**Team:** Mudassir Ghazi (41015) & Shamas Ahmad Abbasi (41151)
 
 ### Live Demo
 
@@ -461,13 +459,6 @@ fraction of that, so it adds no real burden next to existing free services.
   rollout should move users/requests to a database and put the backend on an always-on host.
 
 ---
-
-## Team
-
-| Name | Roll No. | Role |
-| --- | --- | --- |
-| Mudassir Ghazi | 41015 | Full-stack development, AI scheduling engine, deployment |
-| Shamas Ahmad Abbasi | 41151 | Scheduling algorithms, data & curriculum |
 
 Iqra University, H-9 Campus, Islamabad — BS Software Engineering.
 Academic project for CMC 381L (Introduction to Artificial Intelligence Lab).
