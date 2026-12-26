@@ -29,6 +29,15 @@ minute while it wakes and re-seeds the published test timetable.
 
 </div>
 
+## Watch Trailer
+
+[Watch the trailer video](docs/Iqra_Timetable_Scheduler_Trailer.mp4)
+
+
+
+
+
+
 ![Student Portal Home](docs/screenshots/01-home.png)
 
 ---
