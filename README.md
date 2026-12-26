@@ -106,16 +106,25 @@ checks the role on each request. Passwords are stored only as **PBKDF2 hashes**
 with per-user salts, repeated failed logins trigger a **brute-force lockout**, and
 login/admin actions are written to a **security audit log**.
 
-| Role | Username(s) | Access |
-| --- | --- | --- |
-| Student / Public | — (no login) | View & download published timetables, exams, calendar |
-| Admin (Registrar) | `admin` | Full university access, publishing, approvals, user management |
-| HOD | `hod_computing`, `hod_business` | Own department: sections, faculty, change requests |
-| Manager | `mgr_computing`, `mgr_business` | Own department: sections, faculty, change & makeup requests |
+| Role | Username | Department | Access |
+| --- | --- | --- | --- |
+| Student / Public | — (no login) | All | View & download published timetables, exams, calendar |
+| Admin (Registrar) | `admin` | All departments | Full university access, publishing, approvals, user management |
+| HOD | `hod_computing` | Computing | Own department: sections, faculty, change requests |
+| Manager | `mgr_computing` | Computing | Own department: sections, faculty, change & makeup requests |
+| HOD | `hod_business` | Business Administration | Own department: sections, faculty, change requests |
+| Manager | `mgr_business` | Business Administration | Own department: sections, faculty, change & makeup requests |
 
-No real password is committed to this repository. Staff passwords are seeded from
-environment variables on first run (see *Staff accounts & secrets* below); the live
-demo passwords are shared privately by the team, never in code or docs.
+HOD and Manager accounts for the remaining departments (Nursing, Pharmacy,
+Allied Health Sciences, Social Sciences, Fashion and Design, and Media Studies)
+are created from the Admin panel (Admin & Governance → user management), so each
+department gets its own scoped login without any code change.
+
+No real password is committed to this repository. Staff passwords are set through
+environment variables (`IU_ADMIN_PASSWORD`, `IU_HOD_PASSWORD`,
+`IU_MANAGER_PASSWORD`) and seeded on first run (see *Staff accounts & secrets*
+below); the live demo passwords are shared privately by the team, never in code
+or docs.
 
 ---
 
